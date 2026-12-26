@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="«Лаваш и жар» — шаурма с гриля в Набережных Челнах. Ежедневно с 09:00 до 22:00.">
+  <meta name="theme-color" content="#19261f">
+  <title>Лаваш и жар — шаурмичная в Набережных Челнах</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="menu.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" id="home-link" href="#top">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M13.5 2c.2 4.1-3.1 5.3-3.1 8.3 0 1 .5 1.8 1.2 2.3-.1-2.2 1.8-3.2 2.9-4.9 2.8 2.2 4.5 4.6 4.5 7.5a7 7 0 1 1-14 0c0-2.5 1.3-5 3.3-6.7-.3 1.9.4 3.2 1 3.6C8.5 7.8 12 6.7 13.5 2Z"/>
+          </svg>
+        </span>
+        Лаваш и жар
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a id="nav-menu-link" href="#menu">Меню</a>
+        <a id="nav-contacts-link" href="#contacts">Контакты</a>
+      </nav>
+      <button class="header-cart" type="button" id="header-cart-button" aria-haspopup="dialog">
+        Корзина <span id="header-cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-layout">
+        <div class="hero-content">
+          <p class="eyebrow">Шаурмичная в Набережных Челнах</p>
+          <h1 id="hero-title">Лаваш <span>и жар</span></h1>
+          <p class="hero-description">Шаурма с гриля и соусы собственного приготовления.</p>
+          <a class="button button-primary" id="start-order-link" href="#menu">
+            Собрать заказ <span aria-hidden="true">↓</span>
+          </a>
+          <dl class="hero-info">
+            <div>
+              <dt>Ежедневно</dt>
+              <dd>09:00–22:00</dd>
+            </div>
+            <div>
+              <dt>Адрес</dt>
+              <dd>Литейный переулок, 7</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+      <div class="hero-media">
+        <img class="hero-photo" src="assets/shawarma.jpg" width="1440" height="1080"
+          alt="Поджаренная шаурма с курицей и свежими овощами на бумаге">
+      </div>
+    </section>
+
+    <section class="menu-section" id="menu" aria-labelledby="menu-title">
+      <div class="container">
+        <div class="menu-header">
+          <h2 class="section-title" id="menu-title">Меню</h2>
+          <nav class="menu-nav" id="menu-nav" aria-label="Разделы меню"></nav>
+        </div>
+        <div id="menu-categories"></div>
+      </div>
+    </section>
+
+    <section class="contact-section" id="contacts" aria-labelledby="contacts-title">
+      <div class="container contact-inner">
+        <div>
+          <h2 class="section-title" id="contacts-title">Контакты</h2>
+          <p>Набережные Челны, Литейный переулок, 7 <small>(учебный адрес)</small></p>
+          <p>Ежедневно с 09:00 до 22:00</p>
+        </div>
+        <a class="button button-map" id="map-link" href="https://yandex.ru/maps/236/naberezhnye-chelny/">
+          Город на карте <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">Лаваш и жар</span>
+      <span>Учебный проект</span>
+    </div>
+  </footer>
+
+  <div class="mobile-cart">
+    <div class="container mobile-cart-inner">
+      <div class="mobile-cart-summary">
+        <span id="mobile-cart-count">0 шт.</span>
+        <strong id="mobile-cart-total">0 ₽</strong>
+      </div>
+      <button class="button button-primary" type="button" id="mobile-cart-button" aria-haspopup="dialog">
+        Корзина <span aria-hidden="true">↗</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="cart-notice" id="cart-notice" role="status"></div>
+
+  <dialog class="panel" id="cart-dialog" aria-labelledby="cart-title">
+    <div class="panel-layout">
+      <header class="panel-header">
+        <h2 id="cart-title" tabindex="-1">Корзина</h2>
+        <button class="icon-button panel-close" id="cart-close-button" type="button" aria-label="Закрыть корзину">×</button>
+      </header>
+      <div class="panel-body" id="cart-panel-body">
+        <div id="cart-content">
+          <p id="cart-empty-state">Корзина пока пуста</p>
+          <p class="checkout-feedback" id="cart-checkout-feedback" role="status"></p>
+          <ul class="cart-list" id="cart-lines"></ul>
+        </div>
+        <div id="checkout-content" hidden>
+          <button class="checkout-back" id="checkout-back-button" type="button">← К корзине</button>
+          <form class="checkout-form" id="checkout-form" data-telegram-username="Magaram8626" novalidate>
+            <label class="checkout-field" for="order-name">
+              <span>Имя</span>
+              <input id="order-name" name="name" type="text" autocomplete="given-name" required>
+            </label>
+            <fieldset class="checkout-method" id="order-method">
+              <legend>Как получить заказ</legend>
+              <div class="checkout-method-options">
+                <label for="order-pickup">
+                  <input id="order-pickup" name="method" type="radio" value="pickup" required>
+                  Самовывоз
+                </label>
+                <label for="order-delivery">
+                  <input id="order-delivery" name="method" type="radio" value="delivery">
+                  Доставка
+                </label>
+              </div>
+            </fieldset>
+            <label class="checkout-field" id="order-address-field" for="order-address" hidden>
+              <span>Адрес доставки</span>
+              <input id="order-address" name="address" type="text" autocomplete="street-address" disabled>
+            </label>
+            <label class="checkout-field" for="order-comment">
+              <span>Комментарий <small>по желанию</small></span>
+              <textarea id="order-comment" name="comment" rows="3"></textarea>
+            </label>
+          </form>
+          <label class="checkout-field checkout-copy-preview" id="order-copy-preview" for="order-copy-text" hidden>
+            <span>Текст заказа</span>
+            <textarea id="order-copy-text" rows="5" readonly></textarea>
+          </label>
+        </div>
+      </div>
+      <footer class="panel-footer">
+        <p class="panel-total">
+          Итого <strong id="cart-total" aria-live="polite">0 ₽</strong>
+        </p>
+        <div id="cart-actions">
+          <button class="button button-primary" id="checkout-open-button" type="button">Оформить заказ</button>
+        </div>
+        <div id="checkout-actions" hidden>
+          <p class="checkout-feedback" id="checkout-feedback" role="status"></p>
+          <button class="button button-primary" id="order-submit-button" type="submit" form="checkout-form">Заказать</button>
+          <button class="button button-secondary" id="order-copy-button" type="button">Скопировать заказ</button>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="panel dish-panel" id="dish-dialog" aria-labelledby="dish-dialog-title">
+    <form class="panel-layout" id="dish-form" method="dialog">
+      <header class="panel-header">
+        <h2 id="dish-dialog-title"></h2>
+        <button class="icon-button panel-close" id="dish-close-button" type="button" aria-label="Закрыть настройку шаурмы">×</button>
+      </header>
+      <div class="panel-body">
+        <p class="dish-dialog-description" id="dish-dialog-description"></p>
+        <fieldset class="dish-sizes">
+          <legend>Размер порции</legend>
+          <div class="checkout-method-options dish-size-options" id="dish-size-choices"></div>
+        </fieldset>
+        <fieldset class="dish-builder-fields" id="dish-builder-fields" disabled hidden></fieldset>
+        <fieldset class="dish-options" id="dish-options">
+          <legend>Добавки и пожелания</legend>
+        </fieldset>
+      </div>
+      <footer class="panel-footer">
+        <p class="panel-total">
+          Итого <strong id="dish-total" aria-live="polite"></strong>
+        </p>
+        <button class="button button-primary" id="dish-confirm-button" type="submit">Добавить в корзину</button>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>
