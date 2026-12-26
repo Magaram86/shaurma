@@ -34,6 +34,7 @@ const orderSubmitButton = byId("order-submit-button");
 const cart = readCart();
 let activeDish;
 let noticeTimer;
+let checkoutRevision = 0;
 
 function createElement(tag, className = "", content = "") {
   const element = document.createElement(tag);
@@ -520,8 +521,7 @@ function showCheckout(visible) {
   byId("checkout-actions").hidden = !visible;
   byId("cart-panel-body").scrollTop = 0;
   byId("cart-checkout-feedback").textContent = "";
-  byId("order-copy-preview").hidden = true;
-  setCheckoutFeedback("");
+  resetOrderTransfer();
 
   for (const field of checkoutForm.querySelectorAll("[aria-invalid]")) {
     field.removeAttribute("aria-invalid");
@@ -539,6 +539,20 @@ function updateDeliveryField() {
 function setCheckoutFeedback(message, error = false) {
   checkoutFeedback.textContent = message;
   checkoutFeedback.toggleAttribute("data-error", error);
+}
+
+function resetOrderTransfer() {
+  checkoutRevision += 1;
+  orderSubmitButton.hidden = false;
+  byId("checkout-telegram-hint").hidden = false;
+  byId("order-telegram-fallback").hidden = true;
+  byId("order-telegram-link").removeAttribute("href");
+  byId("order-copy-preview").hidden = true;
+  setCheckoutFeedback("");
+}
+
+function isCurrentCheckout(revision) {
+  return revision === checkoutRevision && cartDialog.open && !byId("checkout-content").hidden;
 }
 
 function checkoutProblem(message, field, focusTarget = field) {
@@ -590,9 +604,49 @@ function prepareOrder() {
   ].join("\n");
 }
 
-function openTelegram(event) {
+function copyDuringClick(text) {
+  const previousFocus = document.activeElement;
+  const buffer = createElement("textarea", "checkout-clipboard-buffer");
+  buffer.id = "order-clipboard-buffer";
+  buffer.value = text;
+  buffer.readOnly = true;
+  buffer.tabIndex = -1;
+  cartDialog.append(buffer);
+
+  try {
+    buffer.focus({ preventScroll: true });
+    buffer.select();
+    buffer.setSelectionRange(0, text.length);
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    buffer.remove();
+    previousFocus?.focus({ preventScroll: true });
+  }
+}
+
+async function copyWithClipboard(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function showCopyText(text) {
+  const field = byId("order-copy-text");
+  byId("order-copy-preview").hidden = false;
+  field.value = text;
+  field.focus();
+  field.select();
+  field.setSelectionRange(0, text.length);
+}
+
+async function openTelegram(event) {
   event.preventDefault();
-  if (orderSubmitButton.disabled) return;
+  if (orderSubmitButton.disabled || orderSubmitButton.hidden) return;
 
   const text = prepareOrder();
   if (!text) return;
@@ -604,46 +658,52 @@ function openTelegram(event) {
   }
 
   const draft = encodeURIComponent(text.toWellFormed?.() ?? text);
+  const url = `https://t.me/${username}?text=${draft}`;
   orderSubmitButton.disabled = true;
-  setTimeout(() => {
-    orderSubmitButton.disabled = false;
-  }, 1500);
 
-  window.open(`https://t.me/${username}?text=${draft}`, "_blank", "noopener,noreferrer");
-  setCheckoutFeedback("Нажмите «Отправить» в Telegram");
+  if (copyDuringClick(text)) {
+    byId("checkout-telegram-hint").hidden = true;
+    setCheckoutFeedback("Заказ скопирован. Если чат пустой, нажмите «Вставить». Нажмите «Отправить» в Telegram.");
+    setTimeout(() => {
+      orderSubmitButton.disabled = false;
+    }, 1500);
+    window.open(url, "_blank", "noopener,noreferrer");
+    return;
+  }
+
+  // Keep the second tap available when clipboard access resolves asynchronously.
+  const revision = checkoutRevision;
+  const copied = await copyWithClipboard(text);
+  orderSubmitButton.disabled = false;
+  if (!isCurrentCheckout(revision)) return;
+
+  const link = byId("order-telegram-link");
+  link.href = url;
+  byId("order-telegram-fallback").hidden = false;
+  byId("checkout-telegram-hint").hidden = true;
+  orderSubmitButton.hidden = true;
+
+  if (copied) {
+    setCheckoutFeedback("Заказ скопирован. Откройте Telegram и нажмите «Вставить», если чат пустой.");
+    link.focus();
+  } else {
+    setCheckoutFeedback("Скопируйте выделенный заказ, затем откройте Telegram.");
+    showCopyText(text);
+  }
 }
 
 async function copyOrder() {
   const text = prepareOrder();
   if (!text) return;
 
-  try {
-    await navigator.clipboard.writeText(text);
-    setCheckoutFeedback("Заказ скопирован");
-    return;
-  } catch {
-    if (!cartDialog.open || byId("checkout-content").hidden) return;
-  }
+  const revision = checkoutRevision;
+  const copied = await copyWithClipboard(text);
+  if (!isCurrentCheckout(revision)) return;
 
-  const preview = byId("order-copy-preview");
-  const field = byId("order-copy-text");
-  preview.hidden = false;
-  field.value = text;
-  field.focus();
-  field.select();
-
-  let copied = false;
-  try {
-    copied = document.execCommand("copy");
-  } catch {
-    // Keep the selected text available for manual copying.
-  }
-
-  if (copied) {
-    preview.hidden = true;
-    byId("order-copy-button").focus();
+  if (copied || copyDuringClick(text)) {
     setCheckoutFeedback("Заказ скопирован");
   } else {
+    showCopyText(text);
     setCheckoutFeedback("Скопируйте выделенный текст через меню копирования.");
   }
 }
@@ -675,8 +735,7 @@ byId("checkout-back-button").addEventListener("click", () => {
 
 checkoutForm.addEventListener("input", event => {
   event.target.removeAttribute("aria-invalid");
-  byId("order-copy-preview").hidden = true;
-  setCheckoutFeedback("");
+  resetOrderTransfer();
 });
 
 byId("order-method").addEventListener("change", () => {
@@ -687,6 +746,9 @@ byId("order-method").addEventListener("change", () => {
 
 checkoutForm.addEventListener("submit", openTelegram);
 byId("order-copy-button").addEventListener("click", copyOrder);
+byId("order-telegram-link").addEventListener("click", () => {
+  setCheckoutFeedback("Если чат пустой, вставьте заказ. Нажмите «Отправить» в Telegram.");
+});
 
 for (const panel of [cartDialog, dishDialog]) {
   panel.addEventListener("click", event => {

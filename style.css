@@ -750,6 +750,17 @@ body:has(.panel[open]) {
   margin: 0;
 }
 
+.checkout-telegram-hint {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.checkout-telegram-hint[hidden],
+#order-submit-button[hidden] {
+  display: none;
+}
+
 .checkout-feedback[data-error],
 #cart-checkout-feedback {
   color: #8d3428;
@@ -757,6 +768,18 @@ body:has(.panel[open]) {
 
 .checkout-copy-preview {
   margin-bottom: 16px;
+}
+
+.checkout-clipboard-buffer {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  font-size: 16px;
+  pointer-events: none;
 }
 
 .cart-list {

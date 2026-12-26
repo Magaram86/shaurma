@@ -159,8 +159,12 @@
           <button class="button button-primary" id="checkout-open-button" type="button">Оформить заказ</button>
         </div>
         <div id="checkout-actions" hidden>
+          <p class="checkout-telegram-hint" id="checkout-telegram-hint">Заказ копируется при оформлении. Если Telegram откроет пустой чат, нажмите «Вставить».</p>
           <p class="checkout-feedback" id="checkout-feedback" role="status"></p>
-          <button class="button button-primary" id="order-submit-button" type="submit" form="checkout-form">Заказать</button>
+          <button class="button button-primary" id="order-submit-button" type="submit" form="checkout-form" aria-describedby="checkout-telegram-hint">Заказать</button>
+          <div id="order-telegram-fallback" hidden>
+            <a class="button button-primary" id="order-telegram-link" target="_blank" rel="noopener noreferrer">Открыть Telegram</a>
+          </div>
           <button class="button button-secondary" id="order-copy-button" type="button">Скопировать заказ</button>
         </div>
       </footer>
